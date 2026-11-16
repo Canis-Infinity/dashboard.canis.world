@@ -281,7 +281,7 @@ function normalizeEntry(entry = emptyEntry) {
     occurredAt: entry.occurredAt
       ? new Date(entry.occurredAt).toISOString().slice(0, 10)
       : emptyEntry.occurredAt,
-    tagsText: (entry.tags || []).join(", "),
+    tagsText: (entry.tags || []).join("、"),
     images: [...(entry.images || [])],
   };
 }
@@ -346,7 +346,7 @@ function EntryOrderButtons({ entry, entries, onMove, disabled }) {
   );
 }
 
-function splitList(value, separator = ",") {
+function splitList(value, separator = "、") {
   return String(value || "")
     .split(separator)
     .map((item) => item.trim())
@@ -1096,8 +1096,8 @@ export default function EntriesPage() {
                 <div className="lg:col-span-2">
                   <Field
                     id="entry-tags"
-                    label="標籤，逗號分隔"
-                    placeholder="例如：出遊, 朋友, 基地生活"
+                    label="標籤，以「、」分隔"
+                    placeholder="例如：出遊、朋友、基地生活"
                     value={draft.tagsText}
                     onChange={(value) =>
                       setDraft({ ...draft, tagsText: value })
