@@ -1035,7 +1035,7 @@ export default function EntriesPage() {
                 <DataTable
                   columns={columns}
                   data={filteredEntries}
-                  enableSorting={false}
+                  initialSorting={[{ id: "occurredAt", desc: true }]}
                   pageSize={10}
                   emptyText="尚未建立日常紀錄"
                   emptyDescription="調整篩選或新增日常後會出現在這裡。"
