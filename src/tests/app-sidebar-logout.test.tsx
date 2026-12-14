@@ -20,9 +20,6 @@ vi.mock('next/image', () => ({
 }));
 
 vi.mock('@/services/authService', () => ({ logout: vi.fn() }));
-vi.mock('@/components/ui/toast', () => ({
-  toast: { error: vi.fn(), success: vi.fn() },
-}));
 
 function OpenMobileSidebar() {
   const { setOpenMobile } = useSidebar();

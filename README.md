@@ -53,3 +53,7 @@ docker compose up -d --build
 npm test
 npm run build
 ```
+
+## 操作通知
+
+使用 [shadcn Base UI Toast](https://ui.shadcn.com/docs/components/base/toast)。單次提示使用 `toast.add`，非同步操作使用 `toast.promise` 在同一則通知中呈現進度和結果。失敗時 Promise 仍會拒絕，呼叫端須處理失敗並保留可重試的狀態。

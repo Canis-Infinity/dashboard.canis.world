@@ -134,11 +134,17 @@ export function AppSidebar(props) {
   }
 
   async function handleLogout() {
-    try {
+    async function performAction() {
       const result = await logout();
-      toast.success(result.message || "登出成功");
-    } catch {
-      toast.error("登出請求失敗，已清除本機登入資訊");
+      return result.message || "登出成功";
+    }
+
+    try {
+      await toast.promise(performAction(), {
+        loading: "正在登出…",
+        success: (message) => message,
+        error: { description: "登出請求失敗，已清除本機登入資訊", priority: "high" },
+      }).catch(() => undefined);
     } finally {
       localStorage.removeItem("token");
       router.push("/login");

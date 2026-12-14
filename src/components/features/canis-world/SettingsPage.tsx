@@ -58,14 +58,20 @@ export default function SettingsPage({ section, Form }) {
     event.preventDefault();
     if (saving) return;
     setSaving(true);
-    try {
+    async function performAction() {
       const result = await updateCanisWorldSettings(
         buildSettingsPayload(section, value),
       );
-      toast.success(result.message || "設定已儲存");
       await refetch();
-    } catch (error) {
-      toast.error(getErrorMessage(error, "設定儲存失敗"));
+      return result.message || "設定已儲存";
+    }
+
+    try {
+      await toast.promise(performAction(), {
+        loading: "正在儲存設定…",
+        success: (message) => message,
+        error: (error) => ({ description: getErrorMessage(error, "設定儲存失敗"), priority: "high" }),
+      }).catch(() => undefined);
     } finally {
       setSaving(false);
     }

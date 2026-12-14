@@ -760,3 +760,8 @@
     height: 0;
   }
 }
+
+/* Keep notifications above dialog and sheet portals. */
+[data-slot="toast-viewport"] {
+  z-index: 70;
+}

@@ -31,14 +31,18 @@ export default function Login() {
   async function handleSubmit(event) {
     event.preventDefault();
 
-    try {
+    async function performAction() {
       const result = await login(new FormData(event.currentTarget));
       localStorage.setItem('token', JSON.stringify(result));
-      toast.success(result.message || '登入成功');
       router.replace('/');
-    } catch (error) {
-      toast.error(getErrorMessage(error, '登入失敗'));
+      return result.message || '登入成功';
     }
+
+    await toast.promise(performAction(), {
+      loading: "正在登入…",
+      success: (message) => message,
+      error: (error) => ({ description: getErrorMessage(error, '登入失敗'), priority: "high" }),
+    }).catch(() => undefined);
   }
 
   if (checkingSession) {

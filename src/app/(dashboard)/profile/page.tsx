@@ -151,7 +151,7 @@ export default function ProfilePage() {
     event.preventDefault();
     if (saving) return;
     setSaving(true);
-    try {
+    async function performAction() {
       let payload = form;
       const avatarFile = new FormData(event.currentTarget).get('avatar');
       if (avatarFile instanceof File && avatarFile.size > 0) {
@@ -160,10 +160,16 @@ export default function ProfilePage() {
         setForm(payload);
       }
       const result = await updateProfile(payload);
-      toast.success(result.message || '已更新個人資料');
       await refetch();
-    } catch (saveError) {
-      toast.error(getErrorMessage(saveError, '更新失敗'));
+      return result.message || '已更新個人資料';
+    }
+
+    try {
+      await toast.promise(performAction(), {
+        loading: "正在更新個人資料…",
+        success: (message) => message,
+        error: (error) => ({ description: getErrorMessage(error, '更新失敗'), priority: "high" }),
+      }).catch(() => undefined);
     } finally {
       setSaving(false);
     }

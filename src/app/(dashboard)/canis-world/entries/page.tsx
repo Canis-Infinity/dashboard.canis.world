@@ -530,7 +530,7 @@ export default function EntriesPage() {
     if (!files?.length) return;
     setUploadingImages(true);
     setUploadProgress(0);
-    try {
+    async function performAction() {
       const result = await uploadCanisWorldMedia(files, {
         onUploadProgress: (progressEvent) => {
           if (!progressEvent.total) {
@@ -549,9 +549,15 @@ export default function EntriesPage() {
         images: [...(current.images || []), ...paths],
       }));
       setUploadProgress(100);
-      toast.success(result.message || "圖片上傳成功");
-    } catch (uploadError) {
-      toast.error(getErrorMessage(uploadError, "圖片上傳失敗"));
+      return result.message || "圖片上傳成功";
+    }
+
+    try {
+      await toast.promise(performAction(), {
+        loading: "正在上傳圖片…",
+        success: (message) => message,
+        error: (error) => ({ description: getErrorMessage(error, "圖片上傳失敗"), priority: "high" }),
+      }).catch(() => undefined);
     } finally {
       event.target.value = "";
       window.setTimeout(() => {
@@ -592,7 +598,7 @@ export default function EntriesPage() {
     }
 
     setMutating(true);
-    try {
+    async function performAction() {
       const { _id, tagsText, ...fields } = draft;
       const asDraft = entrySaveIntentRef.current === "draft";
       entrySaveIntentRef.current = "save";
@@ -607,11 +613,17 @@ export default function EntriesPage() {
       const result = editingId
         ? await updateCanisWorldEntry(editingId, payload)
         : await createCanisWorldEntry(payload);
-      toast.success(result.message || `日常紀錄${asDraft ? "草稿" : ""}已儲存`);
       setEditorOpen(false);
       await refetch();
-    } catch (saveError) {
-      toast.error(getErrorMessage(saveError, "日常紀錄儲存失敗"));
+      return result.message || `日常紀錄${asDraft ? "草稿" : ""}已儲存`;
+    }
+
+    try {
+      await toast.promise(performAction(), {
+        loading: "正在儲存日常紀錄…",
+        success: (message) => message,
+        error: (error) => ({ description: getErrorMessage(error, "日常紀錄儲存失敗"), priority: "high" }),
+      }).catch(() => undefined);
     } finally {
       setMutating(false);
     }
@@ -620,13 +632,19 @@ export default function EntriesPage() {
   async function confirmDelete() {
     if (!removeId) return;
     setMutating(true);
-    try {
+    async function performAction() {
       const result = await deleteCanisWorldEntry(removeId);
-      toast.success(result.message || "日常紀錄已刪除");
       setRemoveId("");
       await refetch();
-    } catch (deleteError) {
-      toast.error(getErrorMessage(deleteError, "日常紀錄刪除失敗"));
+      return result.message || "日常紀錄已刪除";
+    }
+
+    try {
+      await toast.promise(performAction(), {
+        loading: "正在刪除日常紀錄…",
+        success: (message) => message,
+        error: (error) => ({ description: getErrorMessage(error, "日常紀錄刪除失敗"), priority: "high" }),
+      }).catch(() => undefined);
     } finally {
       setMutating(false);
     }
@@ -668,7 +686,7 @@ export default function EntriesPage() {
     const targetPriority = Number(target.priority) || index + direction + 1;
 
     setMutating(true);
-    try {
+    async function performAction() {
       await Promise.all([
         updateCanisWorldEntry(entry._id, {
           ...stripEntryMeta(entry),
@@ -679,10 +697,16 @@ export default function EntriesPage() {
           priority: currentPriority,
         }),
       ]);
-      toast.success("日常紀錄排序已更新");
       await refetch();
-    } catch (moveError) {
-      toast.error(getErrorMessage(moveError, "日常紀錄排序更新失敗"));
+      return "日常紀錄排序已更新";
+    }
+
+    try {
+      await toast.promise(performAction(), {
+        loading: "正在更新排序…",
+        success: (message) => message,
+        error: (error) => ({ description: getErrorMessage(error, "日常紀錄排序更新失敗"), priority: "high" }),
+      }).catch(() => undefined);
     } finally {
       setMutating(false);
     }
@@ -700,17 +724,21 @@ export default function EntriesPage() {
     }
 
     setMutating(true);
-    try {
+    async function performAction() {
       const result = await updateCanisWorldEntry(entry._id, {
         ...stripEntryMeta(entry),
         featured: nextFeatured,
       });
-      toast.success(
-        result.message || (nextFeatured ? "已設為精選" : "已取消精選"),
-      );
       await refetch();
-    } catch (featuredError) {
-      toast.error(getErrorMessage(featuredError, "精選狀態更新失敗"));
+      return result.message || (nextFeatured ? "已設為精選" : "已取消精選");
+    }
+
+    try {
+      await toast.promise(performAction(), {
+        loading: "正在更新精選狀態…",
+        success: (message) => message,
+        error: (error) => ({ description: getErrorMessage(error, "精選狀態更新失敗"), priority: "high" }),
+      }).catch(() => undefined);
     } finally {
       setMutating(false);
     }

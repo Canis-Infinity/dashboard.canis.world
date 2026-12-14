@@ -79,21 +79,27 @@ export default function LinksPage() {
   async function applyDraft(event) {
     event.preventDefault();
     if (!draft.title?.['zh-TW'] || !draft.title?.en || !draft.href || !draft.domain?.length) {
-      toast.error('請填寫雙語標題、網址，並至少選擇一個顯示區域');
+      toast.add({ type: "error", description: '請填寫雙語標題、網址，並至少選擇一個顯示區域', priority: "high" });
       return;
     }
     setMutating(true);
-    try {
+    async function performAction() {
       const { _id, ...linkFields } = draft;
       const payload = { ...linkFields, external: true, priority: Number(draft.priority) || 0 };
       const result = editingIndex >= 0
         ? await updateProfileLink(links[editingIndex]._id, payload)
         : await createProfileLink(payload);
-      toast.success(result.message || (editingIndex >= 0 ? '連結更新成功' : '連結新增成功'));
       setEditorOpen(false);
       await refetch();
-    } catch (mutationError) {
-      toast.error(getErrorMessage(mutationError, '連結儲存失敗'));
+      return result.message || (editingIndex >= 0 ? '連結更新成功' : '連結新增成功');
+    }
+
+    try {
+      await toast.promise(performAction(), {
+        loading: "正在儲存連結…",
+        success: (message) => message,
+        error: (error) => ({ description: getErrorMessage(error, '連結儲存失敗'), priority: "high" }),
+      }).catch(() => undefined);
     } finally {
       setMutating(false);
     }
@@ -103,13 +109,19 @@ export default function LinksPage() {
     const link = links[removeIndex];
     if (!link?._id) return;
     setMutating(true);
-    try {
+    async function performAction() {
       const result = await deleteProfileLink(link._id);
-      toast.success(result.message || '連結刪除成功');
       setRemoveIndex(-1);
       await refetch();
-    } catch (mutationError) {
-      toast.error(getErrorMessage(mutationError, '連結刪除失敗'));
+      return result.message || '連結刪除成功';
+    }
+
+    try {
+      await toast.promise(performAction(), {
+        loading: "正在刪除連結…",
+        success: (message) => message,
+        error: (error) => ({ description: getErrorMessage(error, '連結刪除失敗'), priority: "high" }),
+      }).catch(() => undefined);
     } finally {
       setMutating(false);
     }
@@ -131,13 +143,18 @@ export default function LinksPage() {
 
     setReorderingId(link._id);
     setLinks(normalized);
-    try {
+    async function performAction() {
       const result = await reorderProfileLinks(normalized.map((item) => item._id));
-      toast.success(result.message || '連結排序更新成功');
       await refetch();
-    } catch (mutationError) {
-      toast.error(getErrorMessage(mutationError, '連結排序更新失敗'));
-      await refetch();
+      return result.message || '連結排序更新成功';
+    }
+
+    try {
+      await toast.promise(performAction(), {
+        loading: "正在更新連結排序…",
+        success: (message) => message,
+        error: (error) => ({ description: getErrorMessage(error, '連結排序更新失敗'), priority: "high" }),
+      }).catch(() => refetch());
     } finally {
       setReorderingId('');
     }

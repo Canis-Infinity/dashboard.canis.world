@@ -408,7 +408,7 @@ export function ContentCollections({
       published: asDraft ? false : values.published !== false,
     };
     setSaving(true);
-    try {
+    async function performAction() {
       const result = editor.id
         ? await updateCanisWorldCollectionItem(
             config.collection,
@@ -416,13 +416,17 @@ export function ContentCollections({
             payload,
           )
         : await createCanisWorldCollectionItem(config.collection, payload);
-      toast.success(
-        result.message || `${config.singular}${asDraft ? "草稿" : ""}已儲存`,
-      );
       setEditor(null);
       await onChanged();
-    } catch (error) {
-      toast.error(getErrorMessage(error, `${config.singular}儲存失敗`));
+      return result.message || `${config.singular}${asDraft ? "草稿" : ""}已儲存`;
+    }
+
+    try {
+      await toast.promise(performAction(), {
+        loading: "正在儲存內容…",
+        success: (message) => message,
+        error: (error) => ({ description: getErrorMessage(error, `${config.singular}儲存失敗`), priority: "high" }),
+      }).catch(() => undefined);
     } finally {
       setSaving(false);
     }
@@ -432,16 +436,22 @@ export function ContentCollections({
     if (!removeTarget) return;
     const config = configs[removeTarget.type];
     setSaving(true);
-    try {
+    async function performAction() {
       const result = await deleteCanisWorldCollectionItem(
         config.collection,
         removeTarget.id,
       );
-      toast.success(result.message || `${config.singular}已刪除`);
       setRemoveTarget(null);
       await onChanged();
-    } catch (error) {
-      toast.error(getErrorMessage(error, `${config.singular}刪除失敗`));
+      return result.message || `${config.singular}已刪除`;
+    }
+
+    try {
+      await toast.promise(performAction(), {
+        loading: "正在刪除內容…",
+        success: (message) => message,
+        error: (error) => ({ description: getErrorMessage(error, `${config.singular}刪除失敗`), priority: "high" }),
+      }).catch(() => undefined);
     } finally {
       setSaving(false);
     }
@@ -491,7 +501,7 @@ export function ContentCollections({
     const targetPriority = Number(target.priority) || index + direction + 1;
 
     setSaving(true);
-    try {
+    async function performAction() {
       await Promise.all([
         updateCanisWorldCollectionItem(config.collection, item._id, {
           ...stripMeta(item),
@@ -502,10 +512,16 @@ export function ContentCollections({
           priority: currentPriority,
         }),
       ]);
-      toast.success(`${config.singular}排序已更新`);
       await onChanged();
-    } catch (error) {
-      toast.error(getErrorMessage(error, `${config.singular}排序更新失敗`));
+      return `${config.singular}排序已更新`;
+    }
+
+    try {
+      await toast.promise(performAction(), {
+        loading: "正在更新排序…",
+        success: (message) => message,
+        error: (error) => ({ description: getErrorMessage(error, `${config.singular}排序更新失敗`), priority: "high" }),
+      }).catch(() => undefined);
     } finally {
       setSaving(false);
     }

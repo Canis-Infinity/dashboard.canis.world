@@ -164,12 +164,12 @@ export default function Contacts() {
       setSelectedContact(contact || {});
       setModalShow(true);
     } catch (error) {
-      toast.error(getErrorMessage(error, '無法取得聯絡表單'));
+      toast.add({ type: "error", description: getErrorMessage(error, '無法取得聯絡表單'), priority: "high" });
     }
   }
 
   async function confirmDelete() {
-    try {
+    async function performAction() {
       const result = await deleteContact(removeDetail.id);
       await refetch();
       setRowSelection((current) => {
@@ -179,16 +179,20 @@ export default function Contacts() {
       });
       setRemoveDetail({});
       setRemoveModalShow(false);
-      toast.success(result.message || '刪除完成');
-    } catch (error) {
-      toast.error(getErrorMessage(error));
+      return result.message || '刪除完成';
     }
+
+    await toast.promise(performAction(), {
+      loading: "正在刪除聯絡表單…",
+      success: (message) => message,
+      error: (error) => ({ description: getErrorMessage(error), priority: "high" }),
+    }).catch(() => undefined);
   }
 
   async function updateSelectedStatus(status, successMessage) {
     if (!selectedContacts.length || bulkMutating) return;
     setBulkMutating(true);
-    try {
+    async function performAction() {
       await Promise.all(
         selectedContacts.map((contact) =>
           updateContact(contact._id, createContactPayload(contact, status))
@@ -196,10 +200,15 @@ export default function Contacts() {
       );
       setRowSelection({});
       await refetch();
-      toast.success(`${selectedContacts.length} 筆聯絡表單${successMessage}`);
-    } catch (mutationError) {
-      await refetch();
-      toast.error(getErrorMessage(mutationError, '批次更新聯絡表單失敗'));
+      return `${selectedContacts.length} 筆聯絡表單${successMessage}`;
+    }
+
+    try {
+      await toast.promise(performAction(), {
+        loading: "正在批次更新聯絡表單…",
+        success: (message) => message,
+        error: (error) => ({ description: getErrorMessage(error, '批次更新聯絡表單失敗'), priority: "high" }),
+      }).catch(() => refetch());
     } finally {
       setBulkMutating(false);
     }
@@ -208,16 +217,21 @@ export default function Contacts() {
   async function confirmBulkDelete() {
     if (!selectedContacts.length || bulkMutating) return;
     setBulkMutating(true);
-    try {
+    async function performAction() {
       await Promise.all(selectedContacts.map((contact) => deleteContact(contact._id)));
       const deletedCount = selectedContacts.length;
       setRowSelection({});
       setBulkDeleteOpen(false);
       await refetch();
-      toast.success(`已刪除 ${deletedCount} 筆聯絡表單`);
-    } catch (mutationError) {
-      await refetch();
-      toast.error(getErrorMessage(mutationError, '批次刪除聯絡表單失敗'));
+      return `已刪除 ${deletedCount} 筆聯絡表單`;
+    }
+
+    try {
+      await toast.promise(performAction(), {
+        loading: "正在批次刪除聯絡表單…",
+        success: (message) => message,
+        error: (error) => ({ description: getErrorMessage(error, '批次刪除聯絡表單失敗'), priority: "high" }),
+      }).catch(() => refetch());
     } finally {
       setBulkMutating(false);
     }
