@@ -38,10 +38,10 @@ INTERNAL_API_BASE_URL=http://host.docker.internal:7344
 ssh root@211.21.92.115
 cd /home/dashboard.canis.world
 git pull --ff-only
-docker compose up -d --force-recreate
+docker compose up -d --build --force-recreate
 ```
 
-容器啟動後會安裝依賴並建置，需等待健康狀態為 healthy，再確認 `https://dashboard.canis.world/login` 可用。
+Compose 會先建置映像再替換容器。等待健康狀態為 healthy，再確認 `https://dashboard.canis.world/login` 可用。
 
 ```bash
 docker compose up -d --build
@@ -57,3 +57,9 @@ npm run build
 ## 操作通知
 
 使用 [shadcn Base UI Toast](https://ui.shadcn.com/docs/components/base/toast)。單次提示使用 `toast.add`，非同步操作使用 `toast.promise` 在同一則通知中呈現進度和結果。失敗時 Promise 仍會拒絕，呼叫端須處理失敗並保留可重試的狀態。
+
+## 正式映像維護
+
+使用 Docker BuildKit 與 Node.js 24 多階段建置。更新程式後執行 `docker compose up -d --build`。更新基底時核對 Dockerfile 的版本及 SHA-256，執行 `docker compose build --pull --no-cache` 再執行 `docker compose up -d`，確保 Alpine 安全更新重新套用。正式映像不含 npm，請在有 npm 的建置環境執行 `npm audit`。
+
+映像只帶入 Next.js standalone 伺服器和靜態資源，以非 root 帳號執行。部署後驗證首頁與靜態資源。

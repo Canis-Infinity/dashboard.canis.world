@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev -p 7343",
     "build": "next build",
-    "docker:up": "docker compose up -d --force-recreate",
+    "docker:up": "docker compose up -d --build --force-recreate",
     "start": "next start -p 7343",
     "lint": "eslint",
     "test": "vitest run",
