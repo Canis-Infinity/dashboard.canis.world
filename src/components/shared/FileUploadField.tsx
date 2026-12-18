@@ -1,6 +1,7 @@
 // @ts-nocheck
 'use client';
 
+import { useDraft } from "@/hooks/useDraft"
 import { useEffect, useMemo, useState } from 'react';
 import { CloudUpload, FileIcon, Maximize2, Upload } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
@@ -37,14 +38,10 @@ export function FileUploadField({
   maxSize = 10 * 1024 * 1024,
   compact = false,
 }) {
-  const [preview, setPreview] = useState(previewUrl || '');
-  const [selectedName, setSelectedName] = useState('');
+  const [preview, setPreview] = useDraft(previewUrl, previewUrl || '');
+  const [selectedName, setSelectedName] = useDraft(previewUrl, '');
   const [previewOpen, setPreviewOpen] = useState(false);
 
-  useEffect(() => {
-    setPreview(previewUrl || '');
-    setSelectedName('');
-  }, [previewUrl]);
 
   useEffect(() => {
     return () => {

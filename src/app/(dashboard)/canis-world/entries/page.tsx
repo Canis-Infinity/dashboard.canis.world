@@ -1,5 +1,6 @@
 // @ts-nocheck
 "use client";
+import { useDraft } from "@/hooks/useDraft"
 import { formatDisplayDate } from "@/utils/date";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -404,11 +405,8 @@ function SuggestionCombobox({
   options,
   placeholder,
 }) {
-  const [inputValue, setInputValue] = useState(value || "");
+  const [inputValue, setInputValue] = useDraft(value, value || "");
 
-  useEffect(() => {
-    setInputValue(value || "");
-  }, [value]);
 
   function commitCustomValue() {
     const nextValue = inputValue.trim();
@@ -465,7 +463,7 @@ export default function EntriesPage() {
     initialData: null,
     fallbackError: "無法取得 Canis World 資料",
   });
-  const [entries, setEntries] = useState([]);
+  const [entries, setEntries] = useDraft(data, data?.entries || []);
   const [editorOpen, setEditorOpen] = useState(false);
   const [draft, setDraft] = useState(normalizeEntry());
   const [editingId, setEditingId] = useState("");
@@ -482,10 +480,6 @@ export default function EntriesPage() {
   const mediaUploadInputRef = useRef(null);
   const entrySaveIntentRef = useRef("save");
 
-  useEffect(() => {
-    if (!data) return;
-    setEntries(data.entries || []);
-  }, [data]);
 
   useEffect(() => {
     function handleSaveShortcut(event) {

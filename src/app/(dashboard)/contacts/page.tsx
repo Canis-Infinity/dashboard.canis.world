@@ -2,7 +2,7 @@
 'use client';
 import { formatDisplayDate } from '@/utils/date';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { CheckCircle2, Info, Mail, MailOpen, Trash2, X } from 'lucide-react';
 import { toast } from '@/components/ui/toast';
 import DashboardShell from '@/components/layout/DashboardShell';
@@ -84,9 +84,6 @@ export default function Contacts() {
     [contacts, rowSelection]
   );
 
-  useEffect(() => {
-    setRowSelection({});
-  }, [page, type]);
 
   const columns = useMemo(() => [
     createDataTableSelectionColumn({
@@ -243,6 +240,7 @@ export default function Contacts() {
         <Tabs
           value={type}
           onValueChange={(value) => {
+            setRowSelection({});
             setPage(1);
             setType(value);
           }}
@@ -311,7 +309,10 @@ export default function Contacts() {
             pageCount={total}
             totalRows={(total - 1) * 10 + contacts.length}
             paginationSummary={`第 ${currentPage} / ${total || 1} 頁`}
-            onPageChange={(nextPageIndex) => setPage(nextPageIndex + 1)}
+            onPageChange={(nextPageIndex) => {
+              setRowSelection({});
+              setPage(nextPageIndex + 1);
+            }}
           />
         </CardContent>
       </Card>

@@ -1,6 +1,7 @@
 // @ts-nocheck
 "use client";
 
+import { useDraft } from "@/hooks/useDraft"
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Save } from "lucide-react";
 import DashboardShell from "@/components/layout/DashboardShell";
@@ -35,14 +36,11 @@ export default function SettingsPage({ section, Form }) {
   const { data, loading, error, refetch } = useAsyncResource(fetchData, [], {
     initialData: null,
   });
-  const [value, setValue] = useState(null);
+  const [value, setValue] = useDraft(data?.[section], data ? data[section] || {} : null);
   const [saving, setSaving] = useState(false);
   const formRef = useRef(null);
   const item = WORLD_NAVIGATION.find((item) => item.section === section);
 
-  useEffect(() => {
-    if (data) setValue(data[section] || {});
-  }, [data, section]);
   useEffect(() => {
     function onKeyDown(event) {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {

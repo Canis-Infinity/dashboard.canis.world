@@ -1,7 +1,8 @@
 // @ts-nocheck
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useDraft } from "@/hooks/useDraft"
+import { useCallback, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, ExternalLink, Pencil, Plus, Trash2 } from 'lucide-react';
 import DashboardShell from '@/components/layout/DashboardShell';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
@@ -42,7 +43,7 @@ const emptyLink = {
 export default function LinksPage() {
   const fetchProfile = useCallback(() => getProfile(), []);
   const { data, loading, error, refetch } = useAsyncResource(fetchProfile, [], { initialData: null, fallbackError: '無法取得連結資料' });
-  const [links, setLinks] = useState([]);
+  const [links, setLinks] = useDraft(data, data?.links || []);
   const [editorOpen, setEditorOpen] = useState(false);
   const [editingIndex, setEditingIndex] = useState(-1);
   const [draft, setDraft] = useState(emptyLink);
@@ -50,7 +51,6 @@ export default function LinksPage() {
   const [mutating, setMutating] = useState(false);
   const [reorderingId, setReorderingId] = useState('');
 
-  useEffect(() => { if (data?.links) setLinks(data.links); }, [data]);
 
   function openCreate() {
     const nextPriority = links.length ? Math.max(...links.map((item) => Number(item.priority) || 0)) + 1 : 1;

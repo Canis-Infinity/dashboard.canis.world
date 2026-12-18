@@ -1,15 +1,13 @@
-// @ts-nocheck
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import { hasBrowserToken } from '@/middlewares/clientGuards';
 
+function subscribe(notify: () => void) {
+  window.addEventListener('storage', notify);
+  return () => window.removeEventListener('storage', notify);
+}
+
 export function useAuth() {
-  const [authenticated, setAuthenticated] = useState(true);
-
-  useEffect(() => {
-    setAuthenticated(hasBrowserToken());
-  }, []);
-
-  return authenticated;
+  return useSyncExternalStore(subscribe, hasBrowserToken, () => true);
 }

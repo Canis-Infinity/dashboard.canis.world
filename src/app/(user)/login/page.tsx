@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { useAuth } from '@/hooks/useAuth';
 import { hasBrowserToken } from '@/middlewares/clientGuards';
 import { login } from '@/services/authService';
 import { getErrorMessage } from '@/utils/apiError';
@@ -18,15 +19,13 @@ export default function Login() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
 
-  const [checkingSession, setCheckingSession] = useState(true);
+  const checkingSession = useAuth();
 
   useEffect(() => {
     if (hasBrowserToken()) {
       router.replace('/');
-      return;
     }
-    setCheckingSession(false);
-  }, [router]);
+  }, [router, checkingSession]);
 
   async function handleSubmit(event) {
     event.preventDefault();

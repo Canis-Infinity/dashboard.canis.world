@@ -1,5 +1,6 @@
 "use client"
 
+import { useDraft } from "@/hooks/useDraft"
 import * as React from "react"
 import { CircleHelp } from "lucide-react"
 import {
@@ -107,10 +108,6 @@ function normalizeIconValue(
   return normalizeLucideIconName(trimmedValue)
 }
 
-function getBrandIcon(name: string) {
-  const icon = brandIconAliases[name] ?? brandIconRegistry[name]
-  return typeof icon === "function" ? (icon as IconType) : undefined
-}
 
 function IconPreview({
   name,
@@ -119,8 +116,8 @@ function IconPreview({
   name: string
   includeBrandIcons?: boolean
 }) {
-  const BrandIcon = includeBrandIcons ? getBrandIcon(name) : undefined
-  if (BrandIcon) {
+  const BrandIcon = (brandIconAliases[name] ?? brandIconRegistry[name]) as IconType | undefined
+  if (includeBrandIcons && typeof BrandIcon === "function") {
     return <BrandIcon aria-hidden="true" className="size-4" />
   }
 
@@ -157,12 +154,9 @@ export function IconCombobox({
   includeBrandIcons = false,
 }: IconComboboxProps) {
   const normalizedValue = normalizeIconValue(value, includeBrandIcons)
-  const [inputValue, setInputValue] = React.useState(normalizedValue)
+  const [inputValue, setInputValue] = useDraft(normalizedValue, normalizedValue)
   const [open, setOpen] = React.useState(false)
 
-  React.useEffect(() => {
-    setInputValue(normalizedValue)
-  }, [normalizedValue])
 
   const results = React.useMemo(() => {
     const normalizedQuery = normalizeLucideIconName(inputValue)

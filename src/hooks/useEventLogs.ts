@@ -14,10 +14,15 @@ export function useEventLogs({ page, type, keyword }) {
     error: '',
   });
 
+  const query = JSON.stringify([page, type, keyword]);
+  const [previousQuery, setPreviousQuery] = useState(query);
+  if (previousQuery !== query) {
+    setPreviousQuery(query);
+    setState({ ...state, loading: true, error: '' });
+  }
+
   useEffect(() => {
     let active = true;
-
-    setState((current) => ({ ...current, loading: true, error: '' }));
     getEventLogs({ page, type, keyword })
       .then((result) => {
         if (!active) return;

@@ -1,7 +1,7 @@
 // @ts-nocheck
 'use client';
 
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { COLOR_THEMES, DEFAULT_COLOR_THEME } from '@/config/colorThemes';
 
 const STORAGE_KEY = 'infinity-color-theme';
@@ -11,23 +11,32 @@ function isKnownTheme(value) {
   return COLOR_THEMES.some((theme) => theme.value === value);
 }
 
+function subscribe(notify) {
+  window.addEventListener('storage', notify);
+  window.addEventListener('color-theme-change', notify);
+  return () => {
+    window.removeEventListener('storage', notify);
+    window.removeEventListener('color-theme-change', notify);
+  };
+}
+
+function readTheme() {
+  const stored = window.localStorage.getItem(STORAGE_KEY);
+  return isKnownTheme(stored) ? stored : DEFAULT_COLOR_THEME;
+}
+
+function setColorTheme(nextTheme) {
+  const safeTheme = isKnownTheme(nextTheme) ? nextTheme : DEFAULT_COLOR_THEME;
+  window.localStorage.setItem(STORAGE_KEY, safeTheme);
+  window.dispatchEvent(new Event('color-theme-change'));
+}
+
 export function ColorThemeProvider({ children }) {
-  const [colorTheme, setColorThemeState] = useState(DEFAULT_COLOR_THEME);
+  const colorTheme = useSyncExternalStore(subscribe, readTheme, () => DEFAULT_COLOR_THEME);
 
   useEffect(() => {
-    const storedTheme = window.localStorage.getItem(STORAGE_KEY);
-    const nextTheme = isKnownTheme(storedTheme) ? storedTheme : DEFAULT_COLOR_THEME;
-    setColorThemeState(nextTheme);
-    document.documentElement.dataset.colorTheme = nextTheme;
-    window.localStorage.setItem(STORAGE_KEY, nextTheme);
-  }, []);
-
-  function setColorTheme(nextTheme) {
-    const safeTheme = isKnownTheme(nextTheme) ? nextTheme : DEFAULT_COLOR_THEME;
-    setColorThemeState(safeTheme);
-    document.documentElement.dataset.colorTheme = safeTheme;
-    window.localStorage.setItem(STORAGE_KEY, safeTheme);
-  }
+    document.documentElement.dataset.colorTheme = colorTheme;
+  }, [colorTheme]);
 
   const value = useMemo(() => ({ colorTheme, setColorTheme, colorThemes: COLOR_THEMES }), [colorTheme]);
 

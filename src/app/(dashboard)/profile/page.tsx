@@ -1,6 +1,7 @@
 // @ts-nocheck
 'use client';
 
+import { useDraft } from "@/hooks/useDraft"
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { RotateCcw, Save } from 'lucide-react';
 import DashboardShell from '@/components/layout/DashboardShell';
@@ -133,13 +134,10 @@ export default function ProfilePage() {
     initialData: null,
     fallbackError: '無法取得 Canis Den 個人資料',
   });
-  const [form, setForm] = useState(null);
+  const [form, setForm] = useDraft(data, data ? cleanProfile(data) : null);
   const [saving, setSaving] = useState(false);
   const formRef = useRef(null);
 
-  useEffect(() => {
-    if (data) setForm(cleanProfile(data));
-  }, [data]);
 
   const updateBasic = (key, value) => setForm((current) => ({ ...current, [key]: value }));
   const updateLocale = (locale, value) => setForm((current) => ({
