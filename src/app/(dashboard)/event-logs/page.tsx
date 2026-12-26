@@ -363,13 +363,13 @@ function EventLogsContent() {
       </Card>
 
       <Dialog open={Boolean(selectedLog)} onOpenChange={(open) => !open && setSelectedLog(null)}>
-        <DialogContent className="grid-rows-[auto_minmax(0,1fr)_auto] gap-0 p-0 sm:max-w-2xl">
-          <DialogHeader className="shrink-0 px-6 pb-4 pt-6">
+        <DialogContent className="max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] sm:max-w-2xl">
+          <DialogHeader className="pr-6">
             <DialogTitle>事件詳細資訊</DialogTitle>
             <DialogDescription>保留 Request ID、操作者與原始 payload，方便追查後台操作。</DialogDescription>
           </DialogHeader>
           {selectedLog ? (
-            <div className="grid min-h-0 min-w-0 gap-4 overflow-x-hidden overflow-y-auto overscroll-contain px-6 pb-4 text-sm">
+            <div className="-mx-4 max-h-[50dvh] space-y-4 overflow-y-auto overscroll-contain px-4 wrap-anywhere">
               <div className="grid gap-3 rounded-lg border p-4 md:grid-cols-2">
                 <DetailItem label="時間" value={formatDate(selectedLog.createdAt)} />
                 <DetailItem label="狀態" value={getStatusLabel(selectedLog.status)} />
@@ -383,13 +383,13 @@ function EventLogsContent() {
               </div>
               <div className="grid gap-2">
                 <div className="font-medium">原始資料</div>
-                <pre className="max-h-80 overflow-auto overscroll-contain rounded-lg border bg-muted p-4 font-mono text-xs leading-relaxed text-muted-foreground">
+                <pre className="rounded-lg border bg-muted p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap text-muted-foreground">
                   {JSON.stringify(selectedLog, null, 2)}
                 </pre>
               </div>
             </div>
           ) : null}
-          <DialogFooter className="m-0 shrink-0 rounded-none border-t px-6 py-4">
+          <DialogFooter>
             <DialogClose asChild>
               <Button type="button" variant="outline">關閉</Button>
             </DialogClose>
@@ -404,7 +404,7 @@ function DetailItem({ label, value, mono }) {
   return (
     <div className="grid gap-1">
       <span className="text-xs text-muted-foreground">{label}</span>
-      <span className={mono ? 'break-all font-mono text-xs' : 'break-words'}>{value}</span>
+      <span className={mono ? 'font-mono text-xs' : undefined}>{value}</span>
     </div>
   );
 }
